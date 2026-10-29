@@ -7,6 +7,7 @@ import logging
 import os
 from datetime import datetime, timezone
 from pathlib import Path
+import gzip
 
 logger = logging.getLogger(__name__)
 
@@ -27,28 +28,32 @@ def build_session() -> requests.Session:
         session.headers["x-api-key"] = api_key
     return session
 
-def fetch(endpoint: str, session: requests.Session, date: str | None = None) -> dict:
-    params = {"date": date} if date else {}
+def fetch(endpoint: str, session: requests.Session, params: dict | None = None) -> dict:
     response = session.get(endpoint, params=params, timeout=10)
     response.raise_for_status()
     logger.info("fetched %s (%s bytes)", endpoint, len(response.content))
     return response.json()
 
 # write to disk
-def save_raw(payload: dict, dataset: str, root: Path = Path("data/raw")) -> Path:
+def save_raw(payload: dict, dataset: str, root: Path = Path("data/raw"), slot: datetime | None = None) -> Path:
     # data recording
     fetched_at = datetime.now(timezone.utc)
-    out_dir = root / dataset / f"date={fetched_at:%Y-%m-%d}" / f"hour={fetched_at:%H}" # store data w partitioning
+    partition_time = slot or fetched_at
+    out_dir = root / dataset / f"date={partition_time:%Y-%m-%d}" / f"hour={partition_time:%H}" # store data w partitioning
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / f"{fetched_at:%Y%m%dT%H%M%S}.json"
+    out_path = out_dir / f"{partition_time:%Y%m%dT%H%M%S}.json.gz"
+    tmp_path = out_path.with_name(out_path.name + ".tmp")
 
     # prepare envelope
     envelope = {
         "fetched_at": fetched_at.isoformat(),
+        "slot": partition_time.isoformat(),
         "dataset": dataset,
         "payload": payload,
     }
 
     # save
-    out_path.write_text(json.dumps(envelope))
+    with gzip.open(out_path, "wt", encoding="utf-8") as f:
+        json.dump(envelope, f)
+    tmp_path.replace(out_path)
     return out_path
