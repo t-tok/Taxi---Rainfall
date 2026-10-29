@@ -3,7 +3,7 @@ from src.extract.client import build_session, fetch, save_raw
 from dotenv import load_dotenv
 
 load_dotenv()
-logging.basicConfig(level=logging.INFO, format = "%(asctime)s %(levelname)s %(message)s")
+logging.basicConfig(level=logging.INFO, format = "%(asctime)s %(levelname)s %(message)s", handlers=[logging.FileHandler("collector.log", encoding="utf-8")])
 logger = logging.getLogger(__name__)
 
 DATASETS = {
