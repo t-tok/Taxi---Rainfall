@@ -4,7 +4,7 @@ __pycache__/
 venv/
 .vscode
 .env
-
+data/
 *.db
 *.sqlite
 airflow.cfg
