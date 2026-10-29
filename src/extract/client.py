@@ -52,8 +52,8 @@ def save_raw(payload: dict, dataset: str, root: Path = Path("data/raw"), slot: d
         "payload": payload,
     }
 
-    # save
-    with gzip.open(out_path, "wt", encoding="utf-8") as f:
+    # save (write to temp path first to guard against half written files)
+    with gzip.open(tmp_path, "wt", encoding="utf-8") as f:
         json.dump(envelope, f)
     tmp_path.replace(out_path)
     return out_path
