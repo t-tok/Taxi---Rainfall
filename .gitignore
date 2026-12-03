@@ -11,3 +11,4 @@ airflow.cfg
 logs/
 collector.log
 scratch_*.py
+notes.txt
