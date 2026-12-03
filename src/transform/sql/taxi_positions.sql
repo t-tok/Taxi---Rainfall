@@ -7,14 +7,14 @@ WITH ftrs AS (
     SELECT *
     FROM ftrs
     WHERE feature.properties.api_info.status = 'healthy'
-    QUALIFY row_number() OVER (PARTITION BY feature.properties.timestamp ORDER BY feature.properties.timestamp) = 1
-), coords AS (
+    QUALIFY row_number() OVER (PARTITION BY feature.properties.timestamp ORDER BY feature.properties.timestamp) = 1 --dedup on TS before starting (in case of taxis having same coordinates). Don't dedup on the whole feature struct (inefficient)
+), coords AS ( --unnest so coordinates are one row
     SELECT
         unnest(feature.geometry.coordinates) AS coord,
         feature.properties.timestamp AS observed_ts
     FROM dedup_ftrs
 )
-SELECT 
+SELECT --no primary key
     CAST(observed_ts AS TIMESTAMPTZ) AS observed_timestamp,
     CAST(coord[1] AS DECIMAL(10, 5)) AS longitude,
     CAST(coord[2] AS DECIMAL(10,5)) AS latitude
