@@ -2,8 +2,6 @@ import logging
 from src.extract.client import build_session, fetch, save_raw
 from dotenv import load_dotenv
 
-load_dotenv()
-logging.basicConfig(level=logging.INFO, format = "%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
 
 DATASETS = {
@@ -22,4 +20,6 @@ def main() -> None:
             logger.exception("failed to collect %s", name)
 
 if __name__ == "__main__":
+    load_dotenv()
+    logging.basicConfig(level=logging.INFO, format = "%(asctime)s %(levelname)s %(message)s")
     main()
