@@ -21,7 +21,7 @@ def main() -> None:
             """)
             row_count = duckdb.sql(f"""
                 SELECT COUNT(*) FROM '{out_str}'
-            """).fetchone()[0]
+            """).fetchall()[0][0]
             logger.info("saved %s rows of %s -> %s", row_count, tbl_name, out_str)
         except duckdb.Error:
             failed_tbls.append(tbl_name)
