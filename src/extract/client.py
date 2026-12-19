@@ -5,11 +5,15 @@ from requests.exceptions import RequestException
 import json
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 import gzip
 
 logger = logging.getLogger(__name__)
+# for backfill
+START_DATE = date(2026, 1, 1)
+END_DATE = datetime.now(ZoneInfo("Asia/Singapore")).date() - timedelta(days=1)
 
 def build_session() -> requests.Session:
     session = requests.Session() # keep connection alive
@@ -39,9 +43,7 @@ def save_raw(payload: dict, dataset: str, root: Path = Path("data/raw"), slot: d
     # data recording
     fetched_at = datetime.now(timezone.utc)
     partition_time = slot or fetched_at
-    out_dir = root / dataset / f"date={partition_time:%Y-%m-%d}" / f"hour={partition_time:%H}" # store data w partitioning
-    out_dir.mkdir(parents=True, exist_ok=True)
-    out_path = out_dir / f"{partition_time:%Y%m%dT%H%M%S}.json.gz"
+    out_path = build_out_path(dataset, partition_time)
     tmp_path = out_path.with_name(out_path.name + ".tmp")
 
     # prepare envelope
@@ -56,4 +58,10 @@ def save_raw(payload: dict, dataset: str, root: Path = Path("data/raw"), slot: d
     with gzip.open(tmp_path, "wt", encoding="utf-8") as f:
         json.dump(envelope, f)
     tmp_path.replace(out_path)
+    return out_path
+
+def build_out_path(dataset: str, partition_time: datetime, root: Path = Path("data/raw")) -> Path:
+    out_dir = root / dataset / f"date={partition_time:%Y-%m-%d}" / f"hour={partition_time:%H}" # store data w partitioning
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / f"{partition_time:%Y%m%dT%H%M%S}.json.gz"
     return out_path
