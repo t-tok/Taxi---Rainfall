@@ -3,11 +3,13 @@ End-to-end data pipeline to investigate the relationship between rainfall and av
 
 ## Data sources  
 **Taxi availability (LTA)**  
-* https://data.gov.sg/datasets/d_e25662f1a062dd046453926aa284ba64/view  
+* https://data.gov.sg/datasets/d_e25662f1a062dd046453926aa284ba64/view
+* Under the Open Data Licence
 * Updated every 30 seconds  
 
 **Rainfall across Singapore (NEA)**  
 * https://data.gov.sg/datasets/d_6580738cdd7db79374ed3152159fbd69/view  
+* Under the Open Data Licence
 * Updated every 5 min  
 * Data from Dec 2016 to present  
 
@@ -30,9 +32,9 @@ data/raw/
 │       └── hour=13/
 │           └── 20261029T131423.json.gz
 ├── rainfall_backfill/
-│   └── date=2025-12-04/
+│   └── date=2026-12-04/
 │       └── hour=00/
-│           └── 20251204T000000.json.gz
+│           └── 20261204T000000.json.gz
 └── taxi/
     └── date=2026-10-29/
         └── hour=13/
@@ -80,7 +82,15 @@ One row per station per 5-min interval.
 
 **Primary key:** (`observed_timestamp`,`station_id`)  
 
-**3. `taxi_positions`**  
+**3. `taxi_totals`**  
+One row per snapshot.
+
+| Column | Type | Description |
+|---|---|---|
+| `observed_timestamp` | TIMESTAMPTZ | **Primary key.** Snapshot time, given by API. |
+| `taxi_count` | BIGINT | Number of available taxis in snapshot, given by API. |
+
+**4. `taxi_positions`**  
 One row per available taxi per snapshot.
 
 | Column | Type | Description |
@@ -93,14 +103,7 @@ Notes:
 - No explicit primary key because considering GPS error, multiple taxis may share the same coordinates at the same timestamp
 - Deduplication is done by snapshot using timestamp before unnesting coordinates so duplicate rows refer to different taxis
 
-**4. `taxi_totals`**  
-One row per snapshot.
-
-| Column | Type | Description |
-|---|---|---|
-| `observed_timestamp` | TIMESTAMPTZ | **Primary key.** Snapshot time, given by API. |
-| `taxi_count` | BIGINT | Number of available taxis in snapshot, given by API. |
-
+## Data quality
 ## Design decisions
 ## Project structure  
 ## To be done
