@@ -69,7 +69,6 @@ One row per weather station.
 
 Notes:
 - Dropped deviceid (from the API) as all stations' stationid == deviceid
-- Number of stations increased over the year (see Data quality).
 
 **2. `rainfall_readings`**  
 One row per station per 5-min interval.
@@ -104,7 +103,12 @@ Notes:
 - Deduplication is done by snapshot using timestamp before unnesting coordinates so duplicate rows refer to different taxis
 
 ## Data quality
+- rainfall stations: the stations moved (some by a small margin, could be a location correction, some by a lot (relocated)). some stations didn't have a name and then had one added. number of stations increased through the year.
+- 96 stations in total across the year, 42 of them have 2 locations
+- same station id can be relocated and renamed
 ## Design decisions
+- taxi updates every 30s, so to get the snapshot for a 5-min interval i requested the middle of the interval (start of interval + 2.5min)
+- 
 ## Project structure  
 ## To be done
 - Found that number of stations increased through the year. Will add first_seen last_seen columns to track when stations are active in gold layer

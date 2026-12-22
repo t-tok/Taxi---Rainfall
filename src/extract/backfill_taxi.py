@@ -10,6 +10,7 @@ logger = logging.getLogger(__name__)
 
 DATASET = 'taxi' #where to store the data
 URL = "https://api.data.gov.sg/v1/transport/taxi-availability"
+LIMIT = 60000
 
 def main() -> None:
     rows = duckdb.sql(f"""
@@ -29,7 +30,7 @@ def main() -> None:
         EXCEPT
         SELECT * FROM existing_slots
         ORDER BY expected_slot
-        LIMIT 5
+        LIMIT {LIMIT}
         """).fetchall()
 
     slots = [row[0] for row in rows]
