@@ -58,14 +58,18 @@ data/raw/
 
 ### Silver   
 **1. `rainfall_stations`**  
-One row per weather station.
+One row per weather station per period of its operation in a certain location.
 
 | Column | Type | Description |
 |---|---|---|
-| `station_id` | VARCHAR | **Primary key**. Identifier from API (e.g. `S77`) |
-| `name` | VARCHAR | Station name. |
+| `station_id` | VARCHAR | Identifier from API (e.g. `S77`) |
+| `name` | VARCHAR | Most recent station name at the corresponding coordinates. NULL if API-reported name is equal to station id. |
 | `latitude` | DECIMAL(10,5) | Station latitude. |
 | `longitude` | DECIMAL(10,5) | Station longitude. |  
+| `valid_from` | TIMESTAMPTZ | 00:00SGT on day that station is first recorded at the corresponding coordinates. |
+| `valid_to` | TIMESTAMPTZ | 00:00SGT after the station is last recorded at the corresponding coordinates. |
+
+**Primary key:** (`station_id`,`valid_from`)  
 
 Notes:
 - Dropped deviceid (from the API) as all stations' stationid == deviceid

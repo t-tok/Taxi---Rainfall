@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 DATASET = 'taxi' #where to store the data
 URL = "https://api.data.gov.sg/v1/transport/taxi-availability"
-LIMIT = 60000
+LIMIT = 40000
 
 def main() -> None:
     rows = duckdb.sql(f"""
