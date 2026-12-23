@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 DATASET = 'taxi' #where to store the data
 URL = "https://api.data.gov.sg/v1/transport/taxi-availability"
-LIMIT = 40000
+LIMIT = 40000 # limit of missing slots in sql query below
 
 def main() -> None:
     rows = duckdb.sql(f"""
@@ -18,12 +18,12 @@ def main() -> None:
         SELECT unnest(generate_series(
             TIMESTAMPTZ '{START_DATE} 00:00:00+08:00',
             TIMESTAMPTZ '{END_DATE} 23:55:00+08:00',
-            INTERVAL 5 MINUTE
+            INTERVAL 5 MINUTE -- all slots
         )) AS expected_slot
         ),
         existing_slots AS (
             SELECT time_bucket(INTERVAL 5 MINUTE, observed_timestamp) AS existing_slot
-            FROM 'data/silver/taxi_totals.parquet'
+            FROM 'data/silver/taxi_totals.parquet' -- existing slots == collected observed ts
         )
 
         SELECT * FROM all_slots
@@ -43,7 +43,7 @@ def main() -> None:
             logger.info("%s skipping %s", DATASET, sgt_slot)
             continue
         try:
-            req_time = (sgt_slot + timedelta(minutes=2.5)).strftime("%Y-%m-%dT%H:%M:%S")
+            req_time = (sgt_slot + timedelta(minutes=2.5)).strftime("%Y-%m-%dT%H:%M:%S") # request in the middle of 5min interval
             payload = fetch(URL, session, params={"date_time": req_time})
             api_status = payload["features"][0]["properties"]["api_info"]["status"]
             returned_ts = datetime.fromisoformat(payload["features"][0]["properties"]["timestamp"])
