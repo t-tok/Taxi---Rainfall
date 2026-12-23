@@ -16,6 +16,7 @@ WITH ftrs AS (
 )
 SELECT --no primary key
     CAST(observed_ts AS TIMESTAMPTZ) AS observed_timestamp,
+    CAST(observed_timestamp AT TIME ZONE 'Asia/Singapore' AS DATE) AS observed_date,
     CAST(coord[1] AS DECIMAL(10, 5)) AS longitude,
     CAST(coord[2] AS DECIMAL(10,5)) AS latitude
 FROM coords

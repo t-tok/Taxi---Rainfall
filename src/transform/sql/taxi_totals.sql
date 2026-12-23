@@ -5,6 +5,7 @@ WITH taxis AS (
 )
 SELECT DISTINCT 
     CAST(feature.properties.timestamp AS TIMESTAMPTZ) AS observed_timestamp,
+    CAST(observed_timestamp AT TIME ZONE 'Asia/Singapore' AS DATE) AS observed_date,
     CAST(feature.properties.taxi_count AS BIGINT) AS taxi_count
 FROM taxis
 WHERE feature.properties.api_info.status = 'healthy'

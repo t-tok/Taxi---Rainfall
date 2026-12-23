@@ -7,6 +7,7 @@ logger = logging.getLogger(__name__)
 folder = Path("src/transform/sql")
 out_dir_str = "data/silver"
 out_dir = Path(out_dir_str)
+to_partition = ["rainfall_readings", "taxi_positions", "taxi_totals"]
 
 def main() -> None:
     failed_tbls = []
@@ -14,13 +15,20 @@ def main() -> None:
     for file_path in sorted(folder.glob("*.sql")):
         q = file_path.read_text(encoding="utf-8")
         tbl_name = file_path.stem
-        out_str = f"{out_dir_str}/{tbl_name}.parquet"
-        try: #if query fails, no corrupted file because write to temp file is true in duckdb COPY
+        if tbl_name in to_partition:
+            parentheses = "FORMAT parquet, PARTITION_BY (observed_date), OVERWRITE"
+            out_str = f"{out_dir_str}/{tbl_name}"
+            row_count_str = f"read_parquet('{out_str}/**/*.parquet', hive_partitioning=true)"
+        else:
+            parentheses = "FORMAT parquet"
+            out_str = f"{out_dir_str}/{tbl_name}.parquet"
+            row_count_str = f"'{out_str}'"
+        try:
             duckdb.sql(f"""
-                COPY ({q}) TO '{out_str}' (FORMAT parquet)
+                COPY ({q}) TO '{out_str}' ({parentheses})
             """)
             row_count = duckdb.sql(f"""
-                SELECT COUNT(*) FROM '{out_str}'
+                SELECT COUNT(*) FROM {row_count_str}
             """).fetchall()[0][0]
             logger.info("saved %s rows of %s -> %s", row_count, tbl_name, out_str)
         except duckdb.Error:
