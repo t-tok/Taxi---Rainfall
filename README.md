@@ -157,7 +157,8 @@ Notes:
 - **Change in coordinates:** 42 stations reported 2 different coordinates over the year. Most changes were small (under 30 m, likely coordinate corrections) while some were relocations of several hundred metres (e.g. S06 moved about 600 m and was not listed from 7–14 May 2026). 41 stations changed location on the same day, 15 May 2026, suggesting a mass update.
 - **Names:** some stations initially reported their station_id as their name (e.g. `S908`) before a real name appeared (e.g. `Fernvale Lane`), and some were renamed at the same location (e.g. S06: "Paya Lebar Airport" to "Paya Lebar Meteorological Station").
 - **Handling:** each station's locations are stored as separate versions with validity dates in `rainfall_stations`. Names are the most recent real name for each location while placeholder station_id names are stored as NULL.
-- **Planning areas without station**: 12 of 55 planning areas (21.8%) do not have a station. Many of these areas (e.g. Outram, Singapore River) are smaller areas located in the CBD.
+- **Planning areas without station**: 12 of 55 planning areas (21.8%) do not have a station. Many of these areas (e.g. Outram, Singapore River) are smaller areas located in the CBD. 9 of the 12 have a rainfall station within 2km of its centre point. Only Changi Bay, Pioneer, and Simpang do not.
+- **Stations without planning area**: Only S107 (East Coast Park) is not situated in any planning area.
 
 ### Rainfall readings
 - **Type inference bug:** DuckDB inferred rainfall values as integers because the files it sampled contained only whole numbers. This truncated values such as 2.6 mm (station S230). Fixed by reading with an explicit schema.
