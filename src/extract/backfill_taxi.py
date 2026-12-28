@@ -23,7 +23,7 @@ def main() -> None:
         ),
         existing_slots AS (
             SELECT time_bucket(INTERVAL 5 MINUTE, observed_timestamp) AS existing_slot
-            FROM 'data/silver/taxi_totals.parquet' -- existing slots == collected observed ts
+            FROM read_parquet('data/silver/taxi_totals/**/*.parquet', hive_partitioning=true) -- existing slots == collected observed ts
         )
 
         SELECT * FROM all_slots

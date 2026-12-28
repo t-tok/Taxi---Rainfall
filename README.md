@@ -164,6 +164,9 @@ Notes:
 - **Timestamp:** the API does not state whether a reading's timestamp marks the start or end of its 5-minute interval. Readings first became available about 5.6 minutes after their timestamp, so the reported timestamp is assumed to be start of interval.
 - **Delays:** live collection observed delays of up to about 2.8 hours before new readings appeared.
 - **Incompleteness:** 99.92% of 5-minute intervals to current day is present. All days from 1 Jan to current day have readings. 9 days have fewer than 288 readings (expected num in a day), with 82 missing intervals in total. 30 Oct was the worst day with 22 missing.
+- **Readings without associated station version:** 840 readings (about 0.01%) from 6 stations
+  (S06, S33, S107, S130, S210, S226) do not belong to any valid period of their station.
+  All the 'lost' readings are on a station version's final day. The daily station list likely reflects the end of each day, resulting in these 'lost' readings.
 
 ### Taxi availability
 - **Coverage:** 99.42% of 5-min slots covered. Live collection covered 3.6% while backfill recovered 97,687 snapshots.
@@ -175,6 +178,9 @@ Notes:
 - **Explicit schemas:** all raw data is read with a declared schema rather than inferred types (see type inference bug above in rainfall readings).
 - **Deduplication:** rainfall on (`observed_timestamp`, `station_id`) and taxi by snapshot timestamp *before* unnesting coordinates, since taxis are anonymous and positions have no natural key.
 - **Versioned stations:** one row per station per location, with half-open validity ranges (`valid_from` inclusive, `valid_to` exclusive), accurate to the day. This mitigates the issue of station location changes or stations going offline.
+- **No inferred station locations:** a reading is linked to a station version only if its
+  timestamp falls within a period when the station was listed at that location
+  (`valid_from <= observed_timestamp < valid_to`). Readings outside every listed period (see Data Quality) are kept in silver but have no inferrable location, so they are excluded from area-level results in gold.
 - **Resumable backfills:** each file is written atomically and named predictably so reruns skip data that was already fetched. Rainfall is fetched one day per file (following pagination) while taxi one request per 5-minute slot, both at about 1 request per second to avoid rate limits. Because rainfall backfill is fetched day by day and live collection was done every 5-min, to avoid skipping over live-collection days that only have partial-day data, the backfill only skips backfilled days
 - **Silver partitioning:** large tables (all except rainfall_stations) are partitioned by Singapore date to speed up date-filtered queries. Builds are full refreshes (about 5.5 minutes).
 
