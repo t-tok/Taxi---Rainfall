@@ -4,7 +4,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-folder = Path("src/transform/sql")
+folder = Path("src/transform/sql/silver")
 out_dir_str = "data/silver"
 out_dir = Path(out_dir_str)
 to_partition = ["rainfall_readings", "taxi_positions", "taxi_totals"]
