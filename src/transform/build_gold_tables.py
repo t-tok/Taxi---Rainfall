@@ -7,7 +7,7 @@ logger = logging.getLogger(__name__)
 folder = Path("src/transform/sql/gold")
 out_dir_str = "data/gold"
 out_dir = Path(out_dir_str)
-ordered_tables = ['dim_planning_areas', 'int_areas_stations']
+ordered_tables = ['dim_planning_areas', 'int_areas_stations', 'int_areas_rainfall_intervals']
 
 def main() -> None:
     duckdb.sql("LOAD spatial")
