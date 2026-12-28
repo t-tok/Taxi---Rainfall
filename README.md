@@ -157,6 +157,7 @@ Notes:
 - **Change in coordinates:** 42 stations reported 2 different coordinates over the year. Most changes were small (under 30 m, likely coordinate corrections) while some were relocations of several hundred metres (e.g. S06 moved about 600 m and was not listed from 7–14 May 2026). 41 stations changed location on the same day, 15 May 2026, suggesting a mass update.
 - **Names:** some stations initially reported their station_id as their name (e.g. `S908`) before a real name appeared (e.g. `Fernvale Lane`), and some were renamed at the same location (e.g. S06: "Paya Lebar Airport" to "Paya Lebar Meteorological Station").
 - **Handling:** each station's locations are stored as separate versions with validity dates in `rainfall_stations`. Names are the most recent real name for each location while placeholder station_id names are stored as NULL.
+- **Planning areas without station**: 12 of 55 planning areas (21.8%) do not have a station. Many of these areas (e.g. Outram, Singapore River) are smaller areas located in the CBD.
 
 ### Rainfall readings
 - **Type inference bug:** DuckDB inferred rainfall values as integers because the files it sampled contained only whole numbers. This truncated values such as 2.6 mm (station S230). Fixed by reading with an explicit schema.
@@ -183,6 +184,7 @@ Notes:
   (`valid_from <= observed_timestamp < valid_to`). Readings outside every listed period (see Data Quality) are kept in silver but have no inferrable location, so they are excluded from area-level results in gold.
 - **Resumable backfills:** each file is written atomically and named predictably so reruns skip data that was already fetched. Rainfall is fetched one day per file (following pagination) while taxi one request per 5-minute slot, both at about 1 request per second to avoid rate limits. Because rainfall backfill is fetched day by day and live collection was done every 5-min, to avoid skipping over live-collection days that only have partial-day data, the backfill only skips backfilled days
 - **Silver partitioning:** large tables (all except rainfall_stations) are partitioned by Singapore date to speed up date-filtered queries. Builds are full refreshes (about 5.5 minutes).
+- **Nearest station for areas with no weather station**: Since many of the planning areas with no weather station were small but hectic areas downtown, to include them in analysis the nearest weather station (under 2km -- if nearest station is >2km away, the area is excluded from analysis) was used to approximate rainfall in the area.
 
 ## Project structure
 
