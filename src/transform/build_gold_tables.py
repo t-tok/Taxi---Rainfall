@@ -7,7 +7,8 @@ logger = logging.getLogger(__name__)
 folder = Path("src/transform/sql/gold")
 out_dir_str = "data/gold"
 out_dir = Path(out_dir_str)
-ordered_tables = ['dim_planning_areas', 'int_areas_stations', 'int_areas_rainfall_intervals']
+ordered_tables = ['dim_planning_areas', 'int_areas_stations', 'int_areas_rainfall_intervals', 'int_areas_taxis_snapshots', 'int_areas_taxis_intervals']
+to_partition = ['int_areas_taxis_snapshots']
 
 def main() -> None:
     duckdb.sql("LOAD spatial")
@@ -16,9 +17,14 @@ def main() -> None:
     for tbl_name in ordered_tables:
         file_path = folder / f'{tbl_name}.sql'
         q = file_path.read_text(encoding="utf-8")
-        parentheses = "FORMAT parquet"
-        out_str = f"{out_dir_str}/{tbl_name}.parquet"
-        row_count_str = f"'{out_str}'"
+        if tbl_name in to_partition:
+            parentheses = "FORMAT parquet, PARTITION_BY (observed_date), OVERWRITE"
+            out_str = f"{out_dir_str}/{tbl_name}"
+            row_count_str = f"read_parquet('{out_str}/**/*.parquet', hive_partitioning=true)"
+        else:
+            parentheses = "FORMAT parquet"
+            out_str = f"{out_dir_str}/{tbl_name}.parquet"
+            row_count_str = f"'{out_str}'"
         try:
             duckdb.sql(f"""
                 COPY ({q}) TO '{out_str}' ({parentheses})
