@@ -7,7 +7,8 @@ logger = logging.getLogger(__name__)
 folder = Path("src/transform/sql/gold")
 out_dir_str = "data/gold"
 out_dir = Path(out_dir_str)
-ordered_tables = ['dim_planning_areas', 'int_areas_stations', 'int_areas_rainfall_intervals', 'int_areas_taxis_snapshots', 'int_areas_taxis_intervals']
+ordered_tables = ['dim_planning_areas', 'int_areas_stations', 'int_areas_rainfall_intervals',
+                  'int_areas_taxis_snapshots', 'int_areas_taxis_intervals', 'fct_areas_intervals.sql']
 to_partition = ['int_areas_taxis_snapshots']
 
 def main() -> None:
