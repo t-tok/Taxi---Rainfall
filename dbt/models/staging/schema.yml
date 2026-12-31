@@ -1,0 +1,93 @@
+version: 2
+
+models:
+  - name: taxi_totals
+    description: One row per snapshot. Deduplicated by snapshot time.
+    columns:
+      - name: observed_timestamp
+        description: Snapshot time given by API. Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: taxi_count
+        description: Number of available taxis in snapshot, given by API.
+        data_tests:
+          - not_null
+      - name: observed_date
+  - name: taxi_positions
+    description: One row per available taxi per snapshot.
+    columns:
+      - name: observed_timestamp
+        description: References taxi_totals.observed_timestamp.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('taxi_totals')
+                field: observed_timestamp
+      - name: longitude
+        description: Taxi longitude, rounded to 5 d.p..
+        data_tests:
+          - not_null
+      - name: latitude
+        description: Taxi latitude, rounded to 5 d.p..
+        data_tests:
+          - not_null
+      - name: observed_date
+  - name: rainfall_stations
+    description: One row per weather station per period of its operation in a certain location.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - station_id
+              - valid_from
+    columns:
+      - name: station_id
+        description: Identifier from API (e.g. S77)
+        data_tests:
+          - not_null
+      - name: name
+        description: Most recent station name at the corresponding coordinates. NULL if API-reported name is equal to station id.
+      - name: latitude
+        description: Station latitude.
+        data_tests:
+          - not_null
+      - name: longitude
+        description: Station longitude.
+        data_tests:
+          - not_null
+      - name: valid_from
+        description: 00:00SGT on day that station is first recorded at the corresponding coordinates (inclusive).
+        data_tests:
+          - not_null
+      - name: valid_to
+        description: 00:00SGT after the station is last recorded at the corresponding coordinates (exclusive).
+        data_tests:
+          - not_null
+  - name: rainfall_readings
+    description: One row per station per 5-min interval.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - station_id
+              - observed_timestamp
+    columns:
+      - name: observed_timestamp
+        description: Timestamp of 5-min interval that reading is recorded, given by API.
+        data_tests:
+          - not_null
+      - name: station_id
+        description: References rainfall_stations.station_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('rainfall_stations')
+                field: station_id
+      - name: rainfall_mm
+        description: Rainfall recorded in 5-min interval, in mm.
+        data_tests:
+          - not_null
+      - name: observed_date

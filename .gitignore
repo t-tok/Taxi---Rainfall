@@ -13,3 +13,4 @@ collector.log
 *.log
 scratch_*.py
 notes.txt
+*.duckdb
