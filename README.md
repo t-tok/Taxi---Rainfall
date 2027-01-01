@@ -343,7 +343,7 @@ One row per area per 15-minute interval.
 
 ### Taxi availability
 - **Coverage:** 99.38% (104470/105120) of 5-min slots covered. Live collection covered 3.6% before the backfill.
-- **Missing slots:** 675 5-min slots had no snapshot published within the slot due to API outages or delays (e.g. 11 Jan 2026, 02:05–02:50 SGT, when the API returned the same snapshot for 10 consecutive slots). These are left as missing data.
+- **Missing slots:** 650 5-min slots had no snapshot published within the slot due to API outages or delays (e.g. 11 Jan 2026, 02:05–02:50 SGT, when the API returned the same snapshot for 10 consecutive slots). These are left as missing data.
 - **Consistency:** in every snapshot, the number of positions equals the API's reported `taxi_count`.
 - **Taxis outside planning areas**: Almost all taxis are found within a planning area. Medain of 0.001% and maximum of 0.30% of taxis per interval are outside all planning areas. 
 
