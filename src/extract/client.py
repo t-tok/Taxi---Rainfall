@@ -13,7 +13,7 @@ import gzip
 logger = logging.getLogger(__name__)
 # for backfill
 START_DATE = date(2026, 1, 1)
-END_DATE = datetime.now(ZoneInfo("Asia/Singapore")).date() - timedelta(days=1)
+END_DATE = date(2026, 12, 31)
 
 def build_session() -> requests.Session:
     session = requests.Session() # keep connection alive

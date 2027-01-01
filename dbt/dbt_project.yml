@@ -33,3 +33,7 @@ models:
   taxi_rainfall:
     staging:
       +materialized: table
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table

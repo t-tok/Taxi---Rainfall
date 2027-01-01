@@ -1,0 +1,164 @@
+version: 2
+
+models:
+  - name: int_areas_stations
+    description: One row per planning area per weather station version in the planning area or within 2km from its centre.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - area_code
+              - station_id
+              - valid_from
+    columns:
+      - name: area_code
+        description: References dim_planning_areas.area_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_planning_areas')
+                field: area_code
+      - name: station_id
+        description: Weather station identifier from API (e.g. S77).
+        data_tests:
+          - not_null
+      - name: valid_from
+        description: 00:00SGT on day that station is first recorded at the corresponding coordinates (inclusive).
+        data_tests:
+          - not_null
+      - name: valid_to
+        description: 00:00SGT on day after the station is last recorded at the corresponding coordinates (exclusive).
+        data_tests:
+          - not_null
+      - name: distance_m
+        description: Distance of the station from centre of planning area in metres.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: station_in_area
+        description: True if station is in planning area, False if station is outside planning area.
+        data_tests:
+          - not_null
+      - name: distance_rank
+        description: Rank of station version by distance to centre of planning area (1 = nearest), ranked separately for stations in the area and stations within 2km of area's centre. Used to choose nearest reporting station when no eligible stations in area. Ranks of stations in area are not used.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+  - name: int_areas_rainfall_intervals
+    description: One row per area per 15-minute interval.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - area_code
+              - interval_start
+    columns:
+      - name: area_code
+        description: References dim_planning_areas.area_code.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_planning_areas')
+                field: area_code
+      - name: interval_start
+        description: Start of the 15-minute interval (timestamp with time zone).
+        data_tests:
+          - not_null
+      - name: num_stations
+        description: Number of stations used to calculate average rainfall in planning area for the interval. 0 if nearest station was used.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: rainfall_mm
+        description: >
+          Total rainfall value in mm over the 15-minute interval. For 'stn_in_area' rows, the average
+          of each in-area station's 15-minute total. For 'nearest_stn', the 15-minute
+          total of the nearest station within 2 km. Only stations with all three 5-minute
+          readings in the interval are used.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: rainfall_source
+        description: The source of rainfall data. 'stn_in_area' if rainfall value is averaged from readings of station(s) in planning area. 'nearest_stn' if rainfall value is taken from reading of nearest station to centre of planning area.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['stn_in_area', 'nearest_stn']
+  - name: int_areas_taxis_snapshots
+    description: One row per area per taxi snapshot. Areas with no taxis for that snapshot are excluded.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - area_code
+              - observed_timestamp
+    columns:
+      - name: area_code
+        description: References dim_planning_areas.area_code.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_planning_areas')
+                field: area_code
+      - name: observed_timestamp
+        description: References taxi_positions.observed_timestamp.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('taxi_totals')
+                field: observed_timestamp
+      - name: taxi_count
+        description: Number of taxis in the area at the observed timestamp.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+  - name: int_areas_taxis_intervals
+    description: One row per area per 15-minute interval. Excludes intervals with no API snapshot.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - area_code
+              - interval_start
+    columns:
+      - name: area_code
+        description: References dim_planning_areas.area_code.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_planning_areas')
+                field: area_code
+      - name: interval_start
+        description: Start of the 15-minute interval (timestamp with time zone).
+        data_tests:
+          - not_null
+      - name: avg_taxi_count
+        description: Average number of taxis in an area over snapshots taken within the 15-minute interval.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: num_snapshots
+        description: Number of snapshots used to calculate average number of taxis in planning area for the interval.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0

@@ -1,0 +1,108 @@
+version: 2
+
+models:
+  - name: dim_planning_areas
+    description: One row per planning area, taken from URA Master Plan 2025 Planning Area Boundary (No Sea).
+    columns:
+      - name: area_code
+        description: Area code provided by URA. Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: area_name
+        description: Name of the area.
+        data_tests:
+          - not_null
+      - name: region
+        description: Region area is situated in, classified by URA.
+        data_tests:
+          - not_null
+      - name: size_km2
+        description: Size of the planning area in km^2.
+        data_tests:
+          - not_null
+      - name: geom
+        description: Outline of the planning area.
+        data_tests:
+          - not_null
+      - name: centre_pt
+        description: The geometric centre if it is in the planning area (ST_Centroid). Else, a point within the area (ST_PointOnSurface).
+        data_tests:
+          - not_null
+  - name: fct_areas_intervals
+    description: One row per area per 15-minute interval.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - area_code
+              - interval_start
+    columns:
+      - name: area_code
+        description: References dim_planning_areas.area_code.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_planning_areas')
+                field: area_code
+      - name: interval_start
+        description: Start of the 15-minute interval (timestamp with time zone).
+        data_tests:
+          - not_null
+      - name: interval_date
+        description: Date of the start of the 15-minute interval in SGT.
+        data_tests:
+          - not_null
+      - name: hour_of_day
+        description: Hour of day of the start of the 15-minute interval in SGT.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 23
+      - name: day_of_week
+        description: Day of week of the start of the 15-minute interval in SGT.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 7
+      - name: is_weekend
+        description: True if day of week of the start of the 15-minute interval is Saturday/Sunday, false otherwise.
+        data_tests:
+          - not_null
+      - name: rainfall_mm
+        description: >
+          Total rainfall value in mm over the 15-minute interval. For 'stn_in_area' rows, the average
+          of each in-area station's 15-minute total. For 'nearest_stn', the 15-minute
+          total of the nearest station within 2 km. Only stations with all three 5-minute
+          readings in the interval are used. NULL when no eligible station reported
+          (see rainfall_source).
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: num_stations_reported
+        description: Number of stations used to calculate average rainfall in planning area for the interval. 0 if nearest station was used.
+        data_tests:
+          - not_null
+      - name: rainfall_source
+        description: The source of rainfall data. 'no_stn' when rainfall data is missing because there are no eligible stations. 'no_data' when rainfall data is missing because no linked station (in area / nearest station within 2km) had a complete reading for this interval. 'stn_in_area' if rainfall value is averaged from readings of station(s) in planning area. 'nearest_stn' if rainfall value is taken from reading of nearest station to centre of planning area.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['stn_in_area', 'nearest_stn', 'no_stn', 'no_data']
+      - name: avg_taxi_count
+        description: Average number of taxis in planning area for that interval. NULL if no API snapshot existed for the interval.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: num_taxi_snapshots
+        description: Number of 5-minute taxi snapshots used to calculate average number of taxis in planning area for the interval.
+        data_tests:
+          - not_null
