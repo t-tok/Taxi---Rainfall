@@ -113,7 +113,7 @@ models:
                 to: ref('dim_planning_areas')
                 field: area_code
       - name: observed_timestamp
-        description: References taxi_positions.observed_timestamp.
+        description: References taxi_totals.observed_timestamp.
         data_tests:
           - not_null
           - relationships:
