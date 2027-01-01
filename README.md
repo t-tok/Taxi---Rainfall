@@ -70,7 +70,6 @@ dbt build
 ```
 
 Results are tables in `dbt/dev.duckdb`.
-```
 
 ## Architecture
 ```mermaid
